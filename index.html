@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Daimoku tracker</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
 
@@ -12,18 +12,23 @@
   <h1>Daimoku tracker</h1>
   <p class="sub">HUDA Sector 19</p>
 
-  <h2>District daimoku total</h2>
+  <section class="district-totals" aria-labelledby="districtTotalsHeading">
+    <h2 id="districtTotalsHeading">District daimoku total</h2>
+    <div class="stats">
+      <div class="stat stat-primary">
+        <span class="stat-label" id="startNote">Counting since Aug 7, 2026</span>
+        <span class="stat-value" id="district">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Until Nov 18, 2026</span>
+        <span class="stat-value milestone-value" id="milestone">—</span>
+      </div>
+    </div>
+  </section>
+
   <div class="stats">
-    <div class="stat stat-primary">
-      <span class="stat-label" id="startNote">Counting since Aug 7, 2026</span>
-      <span class="stat-value" id="district">—</span>
-    </div>
     <div class="stat">
-      <span class="stat-label">Through Nov 18, 2026</span>
-      <span class="stat-value milestone-value" id="milestone">—</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Daimoku added after Nov 18</span>
+      <span class="stat-label">Total daimoku added Nov 18 onwards</span>
       <span class="stat-value added-value" id="added">—</span>
     </div>
     <div class="stat">
@@ -39,7 +44,7 @@
       <span class="stat-value" id="districtvisits">—</span>
     </div>
   </div>
-  
+
   <section class="panel">
     <label for="who">Member</label>
     <select id="who">
@@ -116,6 +121,7 @@
       </div>
     </div>
   </section>
+
 </main>
 
 <script src="app.js"></script>
