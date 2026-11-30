@@ -1,12 +1,11 @@
 var API = "https://script.google.com/macros/s/AKfycbyvy4rr5S4WbUSzsEEkCHTgm7WxB7iks2QOg5fqBseTmJgpwkk6ENIXUBJ4VrCHWR-zmA/exec";
 
-var END = "2026-11-18";
-var START = null; // set from the sheet once loaded: the earliest member's join date
+var MILESTONE = "2026-11-18";
+var END = "2026-12-31";
+var START = null; // Set from the sheet once loaded.
 
-var params = new URLSearchParams(location.search);
-var CHAPTER = params.get("chapter") || "";
-var DISTRICT = params.get("district") || "";
-var READY = !!(CHAPTER && DISTRICT);
+var CHAPTER = "HUDA";
+var DISTRICT = "Sector 19";
 
 var members = [];
 var logs = [];
@@ -48,10 +47,6 @@ function shortDate(s) {
   return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];
 }
 
-/* ---------- minutes to hours ----------
-   Everything is stored and summed as whole minutes.
-   Hours only appear at the moment of display, so totals always tie out. */
-
 function hm(minutes) {
   var m = Math.round(minutes);
   if (m <= 0) return "0h";
@@ -70,14 +65,19 @@ function inCampaign(day) {
 }
 
 function totalsByMember() {
-  var out = {};
-  for (var i = 0; i < members.length; i++) out[members[i]] = 0;
-  for (var j = 0; j < logs.length; j++) {
-    var l = logs[j];
+  var out = Object.create(null);
+  for (var i = 0; i < logs.length; i++) {
+    var l = logs[i];
     if (!inCampaign(l.day)) continue;
-    out[l.name] = (out[l.name] || 0) + l.minutes;
+    if (!out[l.name]) out[l.name] = { milestone: 0, added: 0 };
+    var period = l.day <= MILESTONE ? "milestone" : "added";
+    out[l.name][period] += l.minutes;
   }
   return out;
+}
+
+function memberTotal(entry) {
+  return entry ? entry.milestone + entry.added : 0;
 }
 
 function totalsByDay() {
@@ -113,56 +113,76 @@ function visitsByMember() {
 
 function daysLeft() {
   var t = istToday();
+  if (START && t < START) t = START;
   if (t > END) return 0;
-  if (t < START) return daysBetween(START, END) + 1;
   return daysBetween(t, END) + 1;
 }
 
 /* ---------- rendering ---------- */
 
 function updateStartNotes() {
-  $("startNote").textContent = START
-    ? "Totals count from " + shortDate(START) + " onwards"
-    : "Totals count from — onwards";
-  $("dailyStartNote").textContent = START
+  var hasCampaign = START && START <= END;
+  $("startNote").textContent = hasCampaign
+    ? "Counting from " + shortDate(START) + " through " + shortDate(END) + " 2026"
+    : "No campaign start date yet";
+  $("dailyStartNote").textContent = hasCampaign
     ? "Counting from " + shortDate(START)
     : "No data yet";
 }
 
-function renderStats() {
-  var per = totalsByMember();
-  var district = 0;
-  for (var k in per) if (per.hasOwnProperty(k)) district += per[k];
-
+function renderMine(per) {
   var me = $("who").value;
-  $("mine").textContent = hm(me && per[me] ? per[me] : 0);
-  $("district").textContent = hm(district);
-  $("daysleft").textContent = daysLeft();
-  $("districtvisits").textContent = campaignVisits().length * 2;
+  $("mine").textContent = hm(me && me !== "__new" ? memberTotal(per[me]) : 0);
 }
 
-function renderMembers() {
-  var per = totalsByMember();
-  var names = members.filter(function (n) { return (per[n] || 0) > 0; });
-  names.sort(function (a, b) { return (per[b] || 0) - (per[a] || 0); });
+function renderStats(per) {
+  var milestone = 0;
+  var added = 0;
+  Object.keys(per).forEach(function (name) {
+    milestone += per[name].milestone;
+    added += per[name].added;
+  });
+
+  renderMine(per);
+  $("district").textContent = hm(milestone + added);
+  $("milestone").textContent = hm(milestone);
+  $("added").textContent = hm(added);
+  $("daysleft").textContent = daysLeft();
+  var countedVisits = campaignVisits();
+  var milestoneVisits = countedVisits.filter(function (visit) { return visit.day <= MILESTONE; });
+  $("districtvisits").textContent = countedVisits.length * 2;
+  $("visitMilestone").textContent = milestoneVisits.length * 2 + " through Nov 18";
+}
+
+function renderMembers(per) {
+  var names = members.filter(function (n) { return memberTotal(per[n]) > 0; });
+  names.sort(function (a, b) { return memberTotal(per[b]) - memberTotal(per[a]); });
 
   if (!names.length) {
     $("members").innerHTML = '<p class="empty">No daimoku logged yet.</p>';
     return;
   }
 
-  var max = 0;
-  for (var i = 0; i < names.length; i++) if (per[names[i]] > max) max = per[names[i]];
-
+  var max = memberTotal(per[names[0]]);
   var html = "";
-  for (var j = 0; j < names.length; j++) {
-    var n = names[j];
-    var mins = per[n] || 0;
-    var w = max > 0 ? Math.round((mins / max) * 100) : 0;
+  for (var i = 0; i < names.length; i++) {
+    var n = names[i];
+    var entry = per[n];
+    var throughNov18 = hm(entry.milestone);
+    var addedThroughDec31 = hm(entry.added);
+    var label = throughNov18 + " through Nov 18. " + addedThroughDec31 + " from Nov 19 through Dec 31.";
     html += '<div class="row">'
       + '<span class="name" title="' + esc(n) + '">' + esc(n) + "</span>"
-      + '<span class="track"><span class="fill" style="width:' + w + '%"></span></span>'
-      + '<span class="val">' + hm(mins) + "</span>"
+      + '<span class="member-periods">'
+      + '<span class="track" role="img" aria-label="' + label + '">'
+      + '<span class="period-milestone" style="width:' + (entry.milestone / max * 100) + '%"></span>'
+      + '<span class="period-added" style="width:' + (entry.added / max * 100) + '%"></span>'
+      + "</span>"
+      + '<span class="period-values" aria-hidden="true">'
+      + '<span class="milestone-value">' + throughNov18 + "</span>"
+      + '<span class="added-value">' + addedThroughDec31 + "</span>"
+      + "</span></span>"
+      + '<span class="val">' + hm(memberTotal(entry)) + "</span>"
       + "</div>";
   }
   $("members").innerHTML = html;
@@ -197,7 +217,9 @@ function renderVisits() {
 }
 
 function renderDaily() {
-  if (!START) {
+  var today = istToday();
+  var last = today > END ? END : today;
+  if (!START || START > last) {
     $("daily").innerHTML = "";
     $("dates").innerHTML = "";
     $("ymax").textContent = "0h";
@@ -206,13 +228,9 @@ function renderDaily() {
   }
 
   var byDay = totalsByDay();
-  var today = istToday();
-  var last = today > END ? END : (today < START ? START : today);
-
   var days = [];
-  for (var d = START; ; d = addDays(d, 1)) {
+  for (var d = START; d <= last; d = addDays(d, 1)) {
     days.push(d);
-    if (d === last) break;
   }
 
   var max = 0;
@@ -247,13 +265,17 @@ function renderToday() {
   if (!mine.length) { $("today").textContent = "Nothing logged today yet."; return; }
 
   var sum = 0, parts = [];
-  for (var i = 0; i < mine.length; i++) { sum += mine[i].minutes; parts.push(hm(mine[i].minutes)); }
+  for (var i = 0; i < mine.length; i++) {
+    sum += mine[i].minutes;
+    parts.push(hm(mine[i].minutes));
+  }
   $("today").textContent = "Today: " + parts.join(" + ") + (mine.length > 1 ? " = " + hm(sum) : "");
 }
 
 function renderAll() {
-  renderStats();
-  renderMembers();
+  var per = totalsByMember();
+  renderStats(per);
+  renderMembers(per);
   renderVisits();
   renderDaily();
   renderToday();
@@ -306,7 +328,7 @@ function onWhoChange() {
   var v = $("who").value;
   $("newbox").hidden = v !== "__new";
   if (v && v !== "__new") localStorage.setItem(storageKey(), v);
-  renderStats();
+  renderMine(totalsByMember());
   renderToday();
 }
 
@@ -339,7 +361,7 @@ function load() {
       renderAll();
     })
     .catch(function (err) {
-      $("members").innerHTML = '<p class="empty">Could not load this district. Check the link or go back and pick again.</p>';
+      $("members").innerHTML = '<p class="empty">Could not load the Sector 19 tracker. Refresh the page to try again.</p>';
       $("visits").innerHTML = "";
       console.error(err);
     });
@@ -476,12 +498,4 @@ $("vsubmit").addEventListener("click", function () {
   }
 });
 
-/* ---------- start ---------- */
-
-if (!READY) {
-  location.href = "index.html";
-} else {
-  document.title = "Daimoku tracker — " + CHAPTER + " " + DISTRICT;
-  $("districtLabel").textContent = CHAPTER + " " + DISTRICT;
-  load();
-}
+load();
