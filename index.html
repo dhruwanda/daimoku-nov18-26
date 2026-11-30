@@ -12,23 +12,23 @@
   <h1>Daimoku tracker</h1>
   <p class="sub">HUDA Sector 19</p>
 
+  <h2>District daimoku total</h2>
   <div class="stats">
     <div class="stat stat-primary">
-      <span class="stat-label">District daimoku total</span>
+      <span class="stat-label" id="startNote">Counting since Aug 7, 2026</span>
       <span class="stat-value" id="district">—</span>
-      <span class="stat-detail" id="startNote"></span>
     </div>
     <div class="stat">
-      <span class="stat-label">Days left through Dec 31</span>
-      <span class="stat-value" id="daysleft">—</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Daimoku through Nov 18</span>
+      <span class="stat-label">Through Nov 18, 2026</span>
       <span class="stat-value milestone-value" id="milestone">—</span>
     </div>
     <div class="stat">
-      <span class="stat-label">Daimoku added Nov 19–Dec 31</span>
+      <span class="stat-label">Daimoku added after Nov 18</span>
       <span class="stat-value added-value" id="added">—</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Days until Dec 31, 2026</span>
+      <span class="stat-value" id="daysleft">—</span>
     </div>
     <div class="stat">
       <span class="stat-label">Your daimoku total</span>
@@ -37,10 +37,9 @@
     <div class="stat">
       <span class="stat-label">District home visits</span>
       <span class="stat-value" id="districtvisits">—</span>
-      <span class="stat-detail" id="visitMilestone"></span>
     </div>
   </div>
-
+  
   <section class="panel">
     <label for="who">Member</label>
     <select id="who">
