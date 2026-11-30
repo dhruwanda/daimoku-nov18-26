@@ -48,16 +48,21 @@ h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
 .sub { margin: 3px 0 14px; font-size: 13px; color: var(--ink-2); }
 .note { margin: -4px 0 14px; font-size: 11px; color: var(--ink-3); }
 
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.district-totals .stats { margin-bottom: 8px; }
 .stat { background: var(--inset); border-radius: var(--r); padding: 10px 11px; }
 .stat-primary { background: var(--accent-bg); color: var(--accent-ink); }
 .stat-label { display: block; font-size: 11px; color: var(--ink-2); }
 .stat-value { display: block; margin-top: 2px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .stat-primary .stat-label { color: inherit; }
 
-
 .panel { background: var(--inset); border-radius: var(--r); padding: 14px; margin-bottom: 16px; }
-.panel:nth-of-type(2) { margin-bottom: 20px; }
+.panel + .panel { margin-bottom: 20px; }
 
 label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 5px; }
 
@@ -105,7 +110,16 @@ button[disabled] { opacity: 0.55; cursor: default; }
 
 .members { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
 .row { display: flex; align-items: center; gap: 9px; }
-.row .name { width: 78px; flex: none; font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .name {
+  width: 78px;
+  flex: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member-periods { display: block; flex: 1; min-width: 0; }
 .row .track {
   display: flex;
   flex: 1;
@@ -115,6 +129,8 @@ button[disabled] { opacity: 0.55; cursor: default; }
   border-radius: 4px;
   overflow: hidden;
 }
+.row .track > span:not([style="width:0%"]) { min-width: 2px; }
+.row .period-values { display: none; }
 .period-milestone { background: var(--accent); }
 .period-added { background: #edb84a; }
 .milestone-value { color: var(--accent-ink); }
