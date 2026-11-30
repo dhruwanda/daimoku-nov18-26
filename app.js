@@ -119,11 +119,11 @@ function daysLeft() {
 }
 
 /* ---------- rendering ---------- */
-
 function updateStartNotes() {
   var hasCampaign = START && START <= END;
+  var date = hasCampaign ? parseYmd(START) : null;
   $("startNote").textContent = hasCampaign
-    ? "Counting from " + shortDate(START) + " through " + shortDate(END) + " 2026"
+    ? "Counting since " + MONTHS[date.getUTCMonth()] + " " + date.getUTCDate() + ", " + date.getUTCFullYear()
     : "No campaign start date yet";
   $("dailyStartNote").textContent = hasCampaign
     ? "Counting from " + shortDate(START)
@@ -148,10 +148,7 @@ function renderStats(per) {
   $("milestone").textContent = hm(milestone);
   $("added").textContent = hm(added);
   $("daysleft").textContent = daysLeft();
-  var countedVisits = campaignVisits();
-  var milestoneVisits = countedVisits.filter(function (visit) { return visit.day <= MILESTONE; });
-  $("districtvisits").textContent = countedVisits.length * 2;
-  $("visitMilestone").textContent = milestoneVisits.length * 2 + " through Nov 18";
+  $("districtvisits").textContent = campaignVisits().length * 2;
 }
 
 function renderMembers(per) {
@@ -173,15 +170,10 @@ function renderMembers(per) {
     var label = throughNov18 + " through Nov 18. " + addedThroughDec31 + " from Nov 19 through Dec 31.";
     html += '<div class="row">'
       + '<span class="name" title="' + esc(n) + '">' + esc(n) + "</span>"
-      + '<span class="member-periods">'
       + '<span class="track" role="img" aria-label="' + label + '">'
       + '<span class="period-milestone" style="width:' + (entry.milestone / max * 100) + '%"></span>'
       + '<span class="period-added" style="width:' + (entry.added / max * 100) + '%"></span>'
       + "</span>"
-      + '<span class="period-values" aria-hidden="true">'
-      + '<span class="milestone-value">' + throughNov18 + "</span>"
-      + '<span class="added-value">' + addedThroughDec31 + "</span>"
-      + "</span></span>"
       + '<span class="val">' + hm(memberTotal(entry)) + "</span>"
       + "</div>";
   }
